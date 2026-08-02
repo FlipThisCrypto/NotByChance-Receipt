@@ -27,6 +27,7 @@
     html {
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
+      overflow-x: hidden;
     }
     body {
       margin: 0;
@@ -35,6 +36,7 @@
       color: var(--text);
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
+      overflow-x: hidden;
     }
     .wrap {
       max-width: 980px;
@@ -247,6 +249,54 @@
       h1 {
         font-size: 1.35rem;
       }
+      /* Item table becomes a stack of labeled cards so no element ever forces
+         a wide layout that some mobile browsers zoom the whole page out to fit. */
+      .table-wrap {
+        overflow-x: visible;
+        border: none;
+      }
+      table {
+        min-width: 0;
+      }
+      table, thead, tbody, tr, td {
+        display: block;
+        width: 100%;
+      }
+      thead {
+        display: none;
+      }
+      #itemsBody tr {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+      #itemsBody td {
+        border-bottom: none;
+        padding: 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #itemsBody td[data-label]:not([data-label=""])::before {
+        content: attr(data-label);
+        flex: 0 0 100px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--green-dark);
+      }
+      #itemsBody td input, #itemsBody td select {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      #itemsBody td.remove-cell {
+        justify-content: flex-end;
+        padding-top: 4px;
+      }
+      #itemsBody td.remove-cell button {
+        flex: 0 0 auto;
+      }
     }
     @page {
       size: auto;
@@ -438,9 +488,9 @@
       const tbody = document.getElementById("itemsBody");
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><input type="text" class="item-desc" placeholder="Example: Towels, queen bed frame, TV" value="${escapeHtml(data.desc || "")}"></td>
-        <td><input type="number" class="item-qty qty" min="1" step="1" placeholder="1" value="${escapeHtml(data.qty || "1")}"></td>
-        <td>
+        <td data-label="Description"><input type="text" class="item-desc" placeholder="Example: Towels, queen bed frame, TV" value="${escapeHtml(data.desc || "")}"></td>
+        <td data-label="Qty"><input type="number" class="item-qty qty" min="1" step="1" placeholder="1" value="${escapeHtml(data.qty || "1")}"></td>
+        <td data-label="Condition">
           <select class="item-condition">
             <option ${(data.condition || "") === "" ? "selected" : ""} value="">Select</option>
             <option ${data.condition === "New" ? "selected" : ""}>New</option>
@@ -450,9 +500,9 @@
             <option ${data.condition === "Used" ? "selected" : ""}>Used</option>
           </select>
         </td>
-        <td><input type="text" class="item-category" placeholder="Linens, furniture, hygiene, electronics" value="${escapeHtml(data.category || "")}"></td>
-        <td><input type="text" class="item-value" placeholder="$ optional" value="${escapeHtml(data.value || "")}"></td>
-        <td><button type="button" class="btn-danger" aria-label="Remove this item" onclick="this.closest('tr').remove(); updatePreview();">Delete</button></td>
+        <td data-label="Category"><input type="text" class="item-category" placeholder="Linens, furniture, hygiene, electronics" value="${escapeHtml(data.category || "")}"></td>
+        <td data-label="Donor Value"><input type="text" class="item-value" placeholder="$ optional" value="${escapeHtml(data.value || "")}"></td>
+        <td data-label="" class="remove-cell"><button type="button" class="btn-danger" aria-label="Remove this item" onclick="this.closest('tr').remove(); updatePreview();">Delete</button></td>
       `;
       tbody.appendChild(tr);
       tr.querySelectorAll("input, select").forEach(el => el.addEventListener("input", updatePreview));
