@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Not By Chance Donation Receipt</title>
   <meta name="theme-color" content="#0b6b31" />
   <meta name="description" content="Mobile donation receipt app for Not By Chance, Inc." />
@@ -24,21 +24,28 @@
       --radius: 18px;
     }
     * { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     body {
       margin: 0;
       font-family: Arial, Helvetica, sans-serif;
       background: var(--bg);
       color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
     }
     .wrap {
       max-width: 980px;
       margin: 0 auto;
-      padding: 18px 14px 40px;
+      padding: 18px max(14px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
     }
     .hero {
       background: linear-gradient(180deg, #ffffff 0%, #f7faf8 100%);
       border: 1px solid var(--line);
-      border-radius: 24px;
+      border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 18px;
       margin-bottom: 16px;
@@ -74,10 +81,13 @@
       line-height: 1.4;
     }
     .top-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       margin-top: 14px;
+    }
+    .top-actions button {
+      flex: 1 1 160px;
     }
     .grid {
       display: grid;
@@ -118,12 +128,18 @@
       border-radius: 12px;
       padding: 12px 12px;
       font: inherit;
+      font-size: 16px;
       color: var(--text);
       background: white;
+      touch-action: manipulation;
     }
     textarea {
       min-height: 92px;
       resize: vertical;
+    }
+    input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 2px;
     }
     .hint {
       font-size: 0.8rem;
@@ -173,12 +189,18 @@
       border: none;
       border-radius: 14px;
       padding: 12px 14px;
+      min-height: 48px;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.04s ease, opacity 0.2s ease;
     }
     button:active { transform: translateY(1px); }
+    td .btn-danger {
+      min-height: 44px;
+      white-space: nowrap;
+    }
     .btn-primary { background: var(--green); color: white; }
     .btn-secondary { background: #eef2f4; color: var(--text); border: 1px solid var(--line); }
     .btn-outline { background: white; color: var(--green-dark); border: 1px solid #aac2b2; }
@@ -216,8 +238,8 @@
       .form-grid {
         grid-template-columns: 1fr;
       }
-      .top-actions {
-        grid-template-columns: 1fr;
+      .top-actions button {
+        flex-basis: 100%;
       }
       .hero-top {
         align-items: flex-start;
@@ -226,20 +248,48 @@
         font-size: 1.35rem;
       }
     }
+    @page {
+      size: auto;
+      margin: 0.4in;
+    }
     @media print {
       body {
         background: white;
       }
-      .top-actions, .btn-row, .footer-note, .pill {
+      .top-actions, .btn-row, .footer-note, .pill, .no-print {
         display: none !important;
       }
       .card, .hero {
         box-shadow: none;
         border: 1px solid #bbb;
       }
+      .hero {
+        border-radius: 0;
+        margin-bottom: 10px;
+        padding: 0 0 10px;
+        background: none;
+      }
       .wrap {
         max-width: 100%;
         padding: 0;
+      }
+      .grid {
+        gap: 0;
+      }
+      .receipt-print {
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+      }
+      .receipt-print .section-title {
+        display: none;
+      }
+      .preview {
+        border: none;
+        padding: 0;
+        font-size: 11pt;
+        line-height: 1.35;
       }
     }
   </style>
@@ -265,19 +315,20 @@
         <button class="btn-outline" type="button" onclick="copyReceipt()">Copy Receipt Text</button>
         <button class="btn-danger" type="button" onclick="clearForm()">Clear Form</button>
       </div>
+      <div class="hint no-print">A copy of every emailed receipt is always CC'd to info@notbychanceoutreach.com.</div>
     </section>
 
     <div class="grid">
-      <section class="card">
+      <section class="card no-print">
         <h2 class="section-title">Receipt Information</h2>
         <div class="form-grid">
           <div class="field">
             <label class="required" for="receiptNumber">Receipt Number</label>
-            <input id="receiptNumber" type="text" />
+            <input id="receiptNumber" type="text" aria-required="true" />
           </div>
           <div class="field">
             <label class="required" for="donationDate">Donation Date</label>
-            <input id="donationDate" type="date" />
+            <input id="donationDate" type="date" aria-required="true" />
           </div>
           <div class="field">
             <label for="receivedBy">Received By</label>
@@ -298,12 +349,12 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card no-print">
         <h2 class="section-title">Donor Information</h2>
         <div class="form-grid">
           <div class="field">
             <label class="required" for="donorName">Donor Name</label>
-            <input id="donorName" type="text" placeholder="Individual or organization" />
+            <input id="donorName" type="text" placeholder="Individual or organization" aria-required="true" />
           </div>
           <div class="field">
             <label for="donorEmail">Donor Email</label>
@@ -324,7 +375,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card no-print">
         <h2 class="section-title">Donated Items</h2>
         <div class="table-wrap">
           <table id="itemsTable">
@@ -347,9 +398,9 @@
         <div class="hint">Value field is optional and should be donor-provided only. Not By Chance does not assign value to donated property.</div>
       </section>
 
-      <section class="card">
+      <section class="card receipt-print">
         <h2 class="section-title">Receipt Preview</h2>
-        <div id="preview" class="preview"></div>
+        <div id="preview" class="preview" aria-live="polite"></div>
         <div class="footer-note">
           This receipt is intended for recordkeeping and donor acknowledgment. No goods or services were provided in exchange for this contribution unless otherwise noted.
         </div>
@@ -401,7 +452,7 @@
         </td>
         <td><input type="text" class="item-category" placeholder="Linens, furniture, hygiene, electronics" value="${escapeHtml(data.category || "")}"></td>
         <td><input type="text" class="item-value" placeholder="$ optional" value="${escapeHtml(data.value || "")}"></td>
-        <td><button type="button" class="btn-danger" onclick="this.closest('tr').remove(); updatePreview();">Delete</button></td>
+        <td><button type="button" class="btn-danger" aria-label="Remove this item" onclick="this.closest('tr').remove(); updatePreview();">Delete</button></td>
       `;
       tbody.appendChild(tr);
       tr.querySelectorAll("input, select").forEach(el => el.addEventListener("input", updatePreview));
@@ -546,13 +597,22 @@ ${internalNotes || "None"}`;
       return true;
     }
 
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
     function emailReceipt() {
       if (!validateRequired()) return;
       const donorEmail = getField("donorEmail");
+      if (donorEmail && !isValidEmail(donorEmail)) {
+        alert("Donor email looks invalid: " + donorEmail + "\nPlease correct it or leave it blank.");
+        return;
+      }
       const subject = encodeURIComponent(`Donation Receipt ${getField("receiptNumber")} - Not By Chance`);
       const body = encodeURIComponent(buildReceiptText());
+      const cc = encodeURIComponent(ORG.email);
       const target = donorEmail || "";
-      window.location.href = `mailto:${target}?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${target}?cc=${cc}&subject=${subject}&body=${body}`;
     }
 
     async function copyReceipt() {
